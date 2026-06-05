@@ -52,7 +52,7 @@ st.markdown(
         [data-testid="stMainBlockContainer"] {
             max-width: 850px;
             padding-top: 4.5rem;
-            padding-bottom: 2rem;
+            padding-bottom: 5rem;
         }
 
         .hero {
@@ -144,21 +144,6 @@ st.markdown(
             width: 100%;
         }
 
-        [data-testid="stButton"] > button {
-            background: #ffffff;
-            border-color: #cfd8d5;
-            color: #31564f;
-            font-size: 0.84rem;
-            min-height: 2.7rem;
-            padding: 0.55rem 0.7rem;
-        }
-
-        [data-testid="stButton"] > button:hover {
-            background: #edf5f2;
-            border-color: var(--accent);
-            color: var(--accent-dark);
-        }
-
         .stButton > button:hover,
         [data-testid="stFormSubmitButton"] > button:hover {
             background: var(--accent-dark);
@@ -225,17 +210,23 @@ st.markdown(
         }
 
         .footer {
+            backdrop-filter: blur(10px);
+            background: rgba(244, 246, 248, 0.92);
             border-top: 1px solid var(--line);
+            bottom: 0;
             color: var(--muted);
             font-size: 0.82rem;
-            margin-top: 3rem;
-            padding-top: 1.25rem;
+            left: 0;
+            padding: 0.85rem 1rem;
+            position: fixed;
+            right: 0;
             text-align: center;
+            z-index: 999;
         }
 
         @media (max-width: 640px) {
             [data-testid="stMainBlockContainer"] {
-                padding: 2.5rem 1rem 1.5rem;
+                padding: 2.5rem 1rem 5rem;
             }
 
             .hero {
@@ -271,37 +262,59 @@ st.markdown(
 )
 
 example_reviews = {
-    "Positive example": (
-        "The product arrived early, looks excellent, and works exactly "
-        "as expected."
+    "Good phone with excellent battery life.": (
+        "This is a good phone. The battery life is excellent and the "
+        "performance is very good."
     ),
-    "Negative example": (
-        "The item stopped working after one day and customer support was "
-        "not helpful."
+    "Perfect mobile for this price.": (
+        "This is a perfect mobile for this price. The speed is good and "
+        "the display looks excellent."
     ),
-    "Neutral example": (
-        "The package arrived on Tuesday and contained all the listed items."
+    "Good camera and amazing performance.": (
+        "The camera quality is good, the performance is amazing, and the "
+        "battery backup is excellent."
+    ),
+    "Bad phone with poor camera quality.": (
+        "This is a bad phone. The camera quality is poor and the display "
+        "is disappointing."
+    ),
+    "Worst mobile with very bad performance.": (
+        "This is the worst mobile I have used. The performance is very bad "
+        "and the phone is too slow."
+    ),
+    "Bad battery and terrible display.": (
+        "The battery backup is bad, the display quality is terrible, and "
+        "the phone is not worth buying."
+    ),
+    "Average phone with a good battery.": (
+        "This is an average phone. The battery is good, but the camera "
+        "quality is bad."
+    ),
+    "Camera is okay but performance is average.": (
+        "The camera is okay and the performance is average. The phone is "
+        "neither very good nor very bad."
+    ),
+    "Good display but bad sound quality.": (
+        "The display is good, but the sound quality is bad. Overall, this "
+        "is an average mobile."
     ),
 }
 
 
-def select_example(example):
-    st.session_state.review_text = example
+def select_example():
+    selected = st.session_state.selected_example
+    if selected:
+        st.session_state.review_text = example_reviews[selected]
 
 
-st.markdown("#### Try an example")
-example_columns = st.columns(3)
-for column, (button_label, example_text) in zip(
-    example_columns,
-    example_reviews.items(),
-):
-    with column:
-        st.button(
-            button_label,
-            on_click=select_example,
-            args=(example_text,),
-            use_container_width=True,
-        )
+st.selectbox(
+    "Choose a sample review",
+    options=list(example_reviews),
+    index=None,
+    placeholder="Select an example...",
+    key="selected_example",
+    on_change=select_example,
+)
 
 with st.form("sentiment_form"):
     review = st.text_area(
